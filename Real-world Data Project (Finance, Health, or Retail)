@@ -1,0 +1,69 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 1. SETUP: Make the charts look professional
+sns.set_theme(style="whitegrid", palette="muted")
+plt.rcParams['figure.figsize'] = (12, 6)
+
+# 2. THE DATA: Using the 'Tips' dataset as a proxy for Retail Transactions
+# It contains: Total Bill, Tip, Gender, Day, and Time.
+df = sns.load_dataset('tips')
+
+# ---------------------------------------------------------
+# STEP 1: HUMANIZING THE DATA (Feature Engineering)
+# ---------------------------------------------------------
+# Let's calculate the "Tip Percentage" to see who the most generous customers are.
+df['tip_percentage'] = (df['tip'] / df['total_bill']) * 100
+
+print("--- Real-World Retail Transaction Sample ---")
+print(df.head())
+
+# ---------------------------------------------------------
+# STEP 2: THE "BIG PICTURE" (Statistical Summary)
+# ---------------------------------------------------------
+print("\n--- Quick Business Health Check ---")
+stats = df.describe()
+print(f"Average Transaction: ${df['total_bill'].mean():.2f}")
+print(f"Max Transaction: ${df['total_bill'].max():.2f}")
+
+# ---------------------------------------------------------
+# STEP 3: VISUALIZING TRENDS (The 'Aha!' Moments)
+# ---------------------------------------------------------
+
+# A. Peak Performance: Which day brings in the most money?
+plt.figure(figsize=(10, 6))
+sns.barplot(data=df, x='day', y='total_bill', estimator=np.sum, hue='day', legend=False)
+plt.title('Total Revenue Generated per Day', fontsize=15)
+plt.ylabel('Total Sales ($)')
+plt.show()
+
+# B. Customer Behavior: Do larger parties spend more per person?
+plt.figure(figsize=(10, 6))
+sns.scatterplot(data=df, x='total_bill', y='tip', hue='size', size='size', sizes=(20, 200))
+plt.title('Relationship: Bill Size vs. Tip (Bubble size = Party Size)', fontsize=15)
+plt.show()
+
+# ---------------------------------------------------------
+# STEP 4: DEEP DIVE (Identifying Inefficiencies)
+# ---------------------------------------------------------
+# Let's see if smokers vs non-smokers spend differently at different times
+plt.figure(figsize=(12, 6))
+sns.violinplot(data=df, x='day', y='total_bill', hue='smoker', split=True)
+plt.title('Spending Distribution: Smokers vs. Non-Smokers', fontsize=15)
+plt.show()
+
+# ---------------------------------------------------------
+# STEP 5: THE FINAL REPORT (Conclusions)
+# ---------------------------------------------------------
+print("\n" + "="*30)
+print("FINAL BUSINESS INSIGHTS")
+print("="*30)
+top_day = df.groupby('day', observed=True)['total_bill'].sum().idxmax()
+avg_party = df['size'].mean()
+
+print(f"💰 Best Performing Day: {top_day}")
+print(f"👥 Average Party Size: {avg_party:.1f} people")
+print(f"📈 Correlation (Bill vs Tip): {df['total_bill'].corr(df['tip']):.2f}")
+print("Conclusion: There is a strong positive correlation. To increase tips, focus on upselling premium menu items to increase the total bill.")
